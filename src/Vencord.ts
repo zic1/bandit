@@ -24,6 +24,7 @@ import nativeTitleBarStyles from "./nativeTitleBar.css?managed";
 
 export * as Api from "./api";
 export * as Plugins from "./api/PluginManager";
+export * as Bandit from "./bandit";
 export * as Components from "./components";
 export * as Util from "./utils";
 export * as Updater from "./utils/updater";
@@ -32,6 +33,7 @@ export * as WebpackPatcher from "./webpack/patchWebpack";
 export { PlainSettings, Settings };
 
 import { enableStyle, initStyles } from "@api/Styles";
+import { initBandit, startBanditRuntime } from "@bandit/core/init";
 import { openSettingsTabModal, UpdaterTab } from "@components/settings";
 import { debounce } from "@shared/debounce";
 import { StartAt } from "@utils/types";
@@ -147,6 +149,7 @@ async function runUpdateCheck() {
 async function init() {
     await onceReady;
     startAllPlugins(StartAt.WebpackReady);
+    void startBanditRuntime();
 
     syncSettings();
 
@@ -175,6 +178,7 @@ async function init() {
 
 initPluginManager();
 initStyles();
+initBandit();
 startAllPlugins(StartAt.Init);
 init();
 

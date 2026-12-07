@@ -17,6 +17,7 @@
 */
 
 import { definePluginSettings } from "@api/Settings";
+import { getBanditSettingsEntries } from "@bandit/settings";
 import { BackupRestoreIcon, CloudIcon, MainSettingsIcon, PaintbrushIcon, PatchHelperIcon, PlaceholderIcon, PluginsIcon, UpdaterIcon, VesktopSettingsIcon } from "@components/Icons";
 import { BackupAndRestoreTab, CloudTab, PatchHelperTab, PluginsTab, ThemesTab, UpdaterTab, VencordTab } from "@components/settings/tabs";
 import { Devs } from "@utils/constants";
@@ -228,6 +229,13 @@ export default definePlugin({
             })
         ].filter(isTruthy);
 
+        const banditSection: SettingsLayoutNode = {
+            key: "bandit_section",
+            type: LayoutTypes.SECTION,
+            useTitle: () => "Bandit",
+            buildLayout: () => getBanditSettingsEntries().map(buildEntry)
+        };
+
         const vencordSection: SettingsLayoutNode = {
             key: "vencord_section",
             type: LayoutTypes.SECTION,
@@ -255,7 +263,7 @@ export default definePlugin({
             idx += 1;
         }
 
-        layout.splice(idx, 0, vencordSection);
+        layout.splice(idx, 0, banditSection, vencordSection);
 
         return layout;
     },

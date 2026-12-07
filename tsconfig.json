@@ -21,6 +21,8 @@
         "jsx": "preserve",
 
         "paths": {
+            "@bandit/sdk": ["./src/bandit/api/sdk"],
+            "@bandit/*": ["./src/bandit/*"],
             "@main/*": ["./src/main/*"],
             "@api/*": ["./src/api/*"],
             "@components/*": ["./src/components/*"],

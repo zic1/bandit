@@ -11,6 +11,7 @@ import { CogWheel, InfoIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, Safet
 import { Paragraph } from "@components/Paragraph";
 import { Switch } from "@components/Switch";
 import { Text } from "@components/Text";
+import { SettingsRouter } from "@webpack/common";
 
 interface BanditPluginCardProps {
     plugin: BanditPluginSnapshot;
@@ -50,9 +51,20 @@ function getStatusLabel(status: BanditPluginSnapshot["status"]): string {
 
 export function BanditPluginCard({ plugin, onToggle, onOpenDetails }: BanditPluginCardProps) {
     const { manifest, definition, status, enabled, grantedPermissions, lastError } = plugin;
-    const hasSettings = Boolean(definition.settings && Object.keys(definition.settings).length > 0);
+    const hasSettings = Boolean(
+        definition.settingsPagePanelKey ||
+        (definition.settings && Object.keys(definition.settings).length > 0)
+    );
     const totalPermissions = manifest.permissions.length;
     const elevatedCount = manifest.permissions.filter(p => BANDIT_PERMISSIONS[p.permission].risk === "elevated").length;
+
+    const handleOpenSettings = () => {
+        if (definition.settingsPagePanelKey) {
+            SettingsRouter.openUserSettings(definition.settingsPagePanelKey);
+            return;
+        }
+        onOpenDetails(plugin, "settings");
+    };
 
     return (
         <article className={`bandit-plugin-card ${enabled ? "bandit-plugin-card-active" : ""}`}>
@@ -79,7 +91,7 @@ export function BanditPluginCard({ plugin, onToggle, onOpenDetails }: BanditPlug
                             className="bandit-icon-button"
                             title={`${manifest.name} Settings`}
                             aria-label={`${manifest.name} Settings`}
-                            onClick={() => onOpenDetails(plugin, "settings")}
+                            onClick={handleOpenSettings}
                         >
                             <CogWheel width={18} height={18} />
                         </button>

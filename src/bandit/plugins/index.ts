@@ -6,9 +6,11 @@
 
 import type { BanditPluginManagerInstance } from "@bandit/api/lifecycle";
 import autoDeletePlugin from "@bandit/plugins/autoDelete";
+import cleanSweepPlugin from "@bandit/plugins/cleanSweep";
 import starterPlugin from "@bandit/plugins/starter";
 
 export const BUILTIN_BANDIT_PLUGINS = [
+    cleanSweepPlugin,
     autoDeletePlugin,
     starterPlugin
 ] as const;

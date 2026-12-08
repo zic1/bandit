@@ -72,3 +72,34 @@ export function KeybindsIcon({ height = 20, width = 20, className }: IconProps) 
         </svg>
     );
 }
+
+/**
+ * Minimal broom/sweep icon for CleanSweep navigation.
+ */
+export function CleanSweepIcon({ height = 20, width = 20, className }: IconProps) {
+    return (
+        <svg
+            className={classes(className, "vc-icon")}
+            role="img"
+            aria-label="CleanSweep"
+            width={width}
+            height={height}
+            viewBox="0 0 24 24"
+            fill="none"
+        >
+            <path
+                d="M15.5 3.5L20.5 8.5M14 5L6.5 12.5C5.2 13.8 4.4 15.6 4.2 17.5L4 19.8L6.3 19.6C8.2 19.4 10 18.6 11.3 17.3L18.8 9.8L14 5Z"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            <path
+                d="M9.5 10.5L13.5 14.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}

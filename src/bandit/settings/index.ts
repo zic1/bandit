@@ -10,9 +10,10 @@ import { InfoIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, SafetyIcon, Upd
 import type { IconProps } from "@utils/types";
 import type { ComponentType } from "react";
 
-import { BanditIcon, BellIcon, KeybindsIcon } from "./icons";
+import { BanditIcon, BellIcon, CleanSweepIcon, KeybindsIcon } from "./icons";
 import AboutTab from "./tabs/AboutTab";
 import AppearanceTab from "./tabs/AppearanceTab";
+import CleanSweepTab from "./tabs/CleanSweepTab";
 import DeveloperTab from "./tabs/DeveloperTab";
 import KeybindsTab from "./tabs/KeybindsTab";
 import NotificationsTab from "./tabs/NotificationsTab";
@@ -47,6 +48,13 @@ export function getBanditSettingsEntries(): BanditSettingsEntry[] {
             panelTitle: "Bandit Plugins",
             Component: PluginsTab,
             Icon: PluginsIcon
+        },
+        {
+            key: "bandit_cleansweep",
+            title: "CleanSweep",
+            panelTitle: "CleanSweep",
+            Component: CleanSweepTab,
+            Icon: CleanSweepIcon
         },
         {
             key: "bandit_privacy",
@@ -100,10 +108,11 @@ export function getBanditSettingsEntries(): BanditSettingsEntry[] {
     ];
 }
 
-export { BanditIcon, BellIcon, KeybindsIcon } from "./icons";
+export { BanditIcon, BellIcon, CleanSweepIcon, KeybindsIcon } from "./icons";
 export {
     AboutTab,
     AppearanceTab,
+    CleanSweepTab,
     DeveloperTab,
     KeybindsTab,
     NotificationsTab,

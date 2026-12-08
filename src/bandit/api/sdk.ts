@@ -65,11 +65,48 @@ export interface BanditNotificationOptions {
     color?: string;
 }
 
+export interface BanditGuildInfo {
+    id: string;
+    name: string;
+}
+
 export interface BanditChannelInfo {
     id: string;
     name: string;
     guildId: string | null;
+    guildName?: string;
     isDm: boolean;
+    accessible: boolean;
+    inaccessibleReason?: string;
+}
+
+export interface BanditAttachmentRef {
+    id: string;
+    filename: string;
+    url: string;
+    contentType?: string;
+    size?: number;
+}
+
+export interface BanditHistoryMessage {
+    id: string;
+    channelId: string;
+    guildId: string | null;
+    authorId: string;
+    authorUsername?: string;
+    content: string;
+    timestamp: number;
+    type: number;
+    pinned: boolean;
+    attachments: BanditAttachmentRef[];
+}
+
+export interface BanditFetchHistoryResult {
+    ok: boolean;
+    messages: BanditHistoryMessage[];
+    status?: number;
+    retryAfterMs?: number;
+    error?: string;
 }
 
 export interface BanditDeleteMessageResult {
@@ -105,6 +142,13 @@ export interface BanditPluginRuntimeAdapter {
     ): () => void;
     getCurrentUserId(): string | null;
     getChannel(channelId: string): BanditChannelInfo | null;
+    listGuilds(): BanditGuildInfo[];
+    listGuildChannels(guildId: string): BanditChannelInfo[];
+    listDmChannels(): BanditChannelInfo[];
+    fetchHistoryPage(
+        channelId: string,
+        options?: { before?: string; limit?: number; }
+    ): Promise<BanditFetchHistoryResult>;
     deleteOwnMessage(channelId: string, messageId: string, authorId: string): Promise<BanditDeleteMessageResult>;
 }
 
@@ -133,9 +177,16 @@ export interface BanditPluginContext {
     };
     channels: {
         get(channelId: string): BanditChannelInfo | null;
+        listGuilds(): BanditGuildInfo[];
+        listGuildChannels(guildId: string): BanditChannelInfo[];
+        listDmChannels(): BanditChannelInfo[];
     };
     messages: {
         getCurrentUserId(): string | null;
+        fetchHistoryPage(
+            channelId: string,
+            options?: { before?: string; limit?: number; }
+        ): Promise<BanditFetchHistoryResult>;
         deleteOwn(channelId: string, messageId: string, authorId: string): Promise<BanditDeleteMessageResult>;
     };
 }
@@ -145,6 +196,8 @@ export interface BanditPluginDefinition {
     /** Raw unvalidated input retained so the lifecycle manager can validate it cleanly */
     rawManifest: BanditPluginManifestInput;
     icon?: string;
+    /** Optional dedicated native Discord settings panel key (e.g. "bandit_cleansweep_panel") */
+    settingsPagePanelKey?: string;
     settings?: BanditPluginSettingsSchema;
     start?(context: BanditPluginContext): void | Promise<void>;
     stop?(context: BanditPluginContext): void | Promise<void>;
@@ -152,6 +205,7 @@ export interface BanditPluginDefinition {
 
 export interface DefineBanditPluginInput extends BanditPluginManifestInput {
     icon?: string;
+    settingsPagePanelKey?: string;
     settings?: BanditPluginSettingsSchema;
     start?(context: BanditPluginContext): void | Promise<void>;
     stop?(context: BanditPluginContext): void | Promise<void>;
@@ -182,6 +236,7 @@ export function defineBanditPlugin(input: DefineBanditPluginInput): BanditPlugin
         manifest: normalizePluginManifest(rawManifest),
         rawManifest,
         icon: input.icon,
+        settingsPagePanelKey: input.settingsPagePanelKey,
         settings: input.settings,
         start: input.start,
         stop: input.stop
@@ -275,12 +330,28 @@ export function createBanditPluginContext(options: CreateContextOptions): Bandit
             get(channelId) {
                 requirePermission("channels.read");
                 return runtimeAdapter.getChannel(channelId);
+            },
+            listGuilds() {
+                requirePermission("channels.read");
+                return runtimeAdapter.listGuilds();
+            },
+            listGuildChannels(guildId) {
+                requirePermission("channels.read");
+                return runtimeAdapter.listGuildChannels(guildId);
+            },
+            listDmChannels() {
+                requirePermission("channels.read");
+                return runtimeAdapter.listDmChannels();
             }
         },
         messages: {
             getCurrentUserId() {
                 requirePermission("messages.read");
                 return runtimeAdapter.getCurrentUserId();
+            },
+            fetchHistoryPage(channelId, opts) {
+                requirePermission("messages.read");
+                return runtimeAdapter.fetchHistoryPage(channelId, opts);
             },
             deleteOwn(channelId, messageId, authorId) {
                 requirePermission("messages.delete.own");
@@ -299,6 +370,10 @@ export function createNoopRuntimeAdapter(): BanditPluginRuntimeAdapter {
         subscribeEvent: () => () => { },
         getCurrentUserId: () => null,
         getChannel: () => null,
+        listGuilds: () => [],
+        listGuildChannels: () => [],
+        listDmChannels: () => [],
+        fetchHistoryPage: async () => ({ ok: false, messages: [], error: "Discord runtime adapter is unavailable." }),
         deleteOwnMessage: async () => ({ ok: false, error: "Discord runtime adapter is unavailable." })
     };
 }
